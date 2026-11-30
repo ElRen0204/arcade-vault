@@ -4,9 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-`create-next-app` scaffold (App Router, TypeScript, Tailwind v4) with the global Arcade Vault retro-neon theme applied (branch `01-styles`). `app/page.tsx` is only a minimal hero used to check the theme; the real screens still have to be ported from `references/templates/*.jsx` (nav, biblioteca, detalle, reproductor, auth, salon, data). There is no test framework.
+`create-next-app` scaffold (App Router, TypeScript, Tailwind v4) with the global Arcade Vault retro-neon theme. The five screens of the prototype are ported to real routes (spec `specs/01-mvp-pantallas.md`, branch `spec-01-mvp-pantallas`) with mock data and `localStorage` persistence. There are no real games (the player simulates the score), no backend and no test framework.
 
-`references/templates/` holds the original prototype (`Arcade Vault.html`, `styles.css`, JSX screens). Treat it as the visual source of truth.
+`references/templates/` holds the original prototype (`Arcade Vault.html`, `styles.css`, JSX screens). Treat it as the visual source of truth. It is not part of the app and is excluded from ESLint (`globalIgnores` in `eslint.config.mjs`).
+
+## Structure
+
+- Routes (`app/`): `/` (Biblioteca), `/juegos/[id]` (Detalle), `/juegos/[id]/jugar` (Reproductor), `/auth`, `/salon` (Salón de la Fama). `generateStaticParams` prerenders the 8 game ids; unknown ids call `notFound()`.
+- `lib/games.ts`: `Game` type, `GAMES`, `CATS`, `getGame`. `lib/scores.ts`: deterministic `seededScores`, `readSavedScores`/`saveScore` (`av_scores`), `mergeScores`, `bestFor`. `lib/session.tsx`: `SessionProvider` + `useSession` (`av_user`, read after mount).
+- `components/`: `nav`, `footer` (mounted in `app/layout.tsx` inside `SessionProvider`), `game-card`, `library`, `leaderboard`, `game-player`, `auth-form`, `hall-of-fame`. Anything that reads `localStorage` is a client component and reads it in `useEffect` to avoid hydration mismatches.
 
 ## Skills
 Usa  /frontend-design para la interfaz de usuario y /spec para crear una nueva especificación de la aplicación. La implementación de la especificación hazla siempre con/ spec-impl.
